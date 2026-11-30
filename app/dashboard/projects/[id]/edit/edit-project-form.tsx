@@ -25,7 +25,7 @@ export default function EditProjectForm({ project }: { project: Project }) {
         >
           {isPending ? 'Saving...' : 'Save Changes'}
         </button>
-        <Link href="/projects" className="text-blue-700 hover:underline">
+        <Link href="/dashboard/projects" className="text-blue-700 hover:underline">
           Cancel
         </Link>
       </div>

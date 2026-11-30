@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { sql } from '@vercel/postgres';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { AuthError } from 'next-auth';
+import { auth, signIn } from '@/auth';
 
 const currentYear = new Date().getFullYear();
 
@@ -48,7 +50,36 @@ function toTechnologyList(technologies: string) {
     .filter(Boolean);
 }
 
+/** Server Actions can be called directly, so each one checks for the owner's session itself. */
+async function requireOwnerSession() {
+  const session = await auth();
+  if (!session?.user) throw new Error('Not authenticated');
+  return session;
+}
+
+export async function authenticate(prevState: string | undefined, formData: FormData): Promise<string | undefined> {
+  try {
+    await signIn('credentials', {
+      email: formData.get('email'),
+      password: formData.get('password'),
+      redirectTo: '/dashboard/projects',
+    });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case 'CredentialsSignin':
+          return 'Invalid email or password.';
+        default:
+          return 'Something went wrong.';
+      }
+    }
+    throw error; // re-throw so Next.js can handle the redirect
+  }
+}
+
 export async function createProject(prevState: State, formData: FormData): Promise<State> {
+  await requireOwnerSession();
+
   const validatedFields = parseProject(formData);
 
   if (!validatedFields.success) {
@@ -71,11 +102,14 @@ export async function createProject(prevState: State, formData: FormData): Promi
     return { message: 'Database Error: Failed to create project.' };
   }
 
-  revalidatePath('/projects');
-  redirect('/projects');
+  revalidatePath('/projects', 'layout');
+  revalidatePath('/dashboard/projects');
+  redirect('/dashboard/projects');
 }
 
 export async function updateProject(id: string, prevState: State, formData: FormData): Promise<State> {
+  await requireOwnerSession();
+
   const validatedFields = parseProject(formData);
 
   if (!validatedFields.success) {
@@ -103,11 +137,14 @@ export async function updateProject(id: string, prevState: State, formData: Form
     return { message: 'Database Error: Failed to update project.' };
   }
 
-  revalidatePath('/projects');
-  redirect('/projects');
+  revalidatePath('/projects', 'layout');
+  revalidatePath('/dashboard/projects');
+  redirect('/dashboard/projects');
 }
 
 export async function deleteProject(id: string) {
+  await requireOwnerSession();
+
   try {
     await sql`DELETE FROM projects WHERE id = ${id}`;
   } catch (error) {
@@ -115,6 +152,7 @@ export async function deleteProject(id: string) {
     throw new Error('Failed to delete project. Please try again later.');
   }
 
-  revalidatePath('/projects');
-  redirect('/projects');
+  revalidatePath('/projects', 'layout');
+  revalidatePath('/dashboard/projects');
+  redirect('/dashboard/projects');
 }

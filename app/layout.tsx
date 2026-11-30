@@ -4,11 +4,19 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://wdd430-portfolio-swart-five.vercel.app"),
   title: {
     default: "Pascal Okezie | Portfolio",
     template: "%s | Pascal Okezie",
   },
   description: "Portfolio of Pascal Okezie, a web developer building with Next.js, React and TypeScript.",
+  openGraph: {
+    siteName: "Pascal Okezie",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({

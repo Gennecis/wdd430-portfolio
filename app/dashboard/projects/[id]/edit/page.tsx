@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getProjectById } from '@/lib/projects-db';
+import { getProjectById, parseProjectId } from '@/lib/projects-db';
 import EditProjectForm from './edit-project-form';
 
 export const metadata: Metadata = {
@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const id = Number(params.id);
+  const id = parseProjectId(params.id);
 
-  if (!Number.isInteger(id) || id <= 0) {
+  if (id === null) {
     notFound();
   }
 

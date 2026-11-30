@@ -3,6 +3,7 @@ import ProjectGrid from '@/components/ProjectGrid';
 
 export const metadata: Metadata = {
   title: 'Open Source Projects',
+  description: 'Open source projects by Pascal Okezie.',
 };
 
 export default function OpenSourceProjectsPage() {

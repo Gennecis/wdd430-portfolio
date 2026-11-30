@@ -5,6 +5,7 @@ import { ProjectGridSkeleton } from '@/components/skeletons';
 
 export const metadata: Metadata = {
   title: 'School Projects',
+  description: 'Projects Pascal Okezie built for school courses.',
 };
 
 export default function SchoolProjectsPage() {

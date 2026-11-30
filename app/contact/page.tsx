@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Contact',
+  description: 'Find the work of Pascal Okezie and get in touch.',
 };
 
 export default function ContactPage() {

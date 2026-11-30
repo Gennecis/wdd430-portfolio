@@ -14,7 +14,15 @@ interface ProjectCardProps {
 export default function ProjectCard({ id, title, description, technologies, link, yearCompleted, showActions }: ProjectCardProps) {
   return (
     <article className="p-4 border-l-4 border-blue-700 bg-gray-50 rounded">
-      <h3 className="text-xl font-bold mb-2 text-gray-900">{title}</h3>
+      <h3 className="text-xl font-bold mb-2 text-gray-900">
+        {id === undefined ? (
+          title
+        ) : (
+          <Link href={`/projects/${id}`} className="hover:underline">
+            {title}
+          </Link>
+        )}
+      </h3>
       <p className="text-gray-700 mb-3">{description}</p>
       <p className="text-sm text-gray-700">
         <strong>Technologies:</strong> {technologies.join(', ')}
@@ -33,7 +41,7 @@ export default function ProjectCard({ id, title, description, technologies, link
       )}
       {showActions && id !== undefined && (
         <div className="mt-3 flex gap-4">
-          <Link href={`/projects/${id}/edit`} className="text-blue-700 hover:underline">
+          <Link href={`/dashboard/projects/${id}/edit`} className="text-blue-700 hover:underline">
             Edit<span className="sr-only"> {title}</span>
           </Link>
           <DeleteProjectButton id={id} title={title} />

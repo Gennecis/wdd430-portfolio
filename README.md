@@ -23,10 +23,18 @@ Projects are stored in a Neon Postgres database and read with `@vercel/postgres`
 npx vercel env pull .env.local
 ```
 
-Projects can be added at `/projects/create`, and edited or deleted from the cards on `/projects`. The forms use Server Actions in `app/lib/actions.ts`, which validate input with Zod before writing to the database. The table needs a `year_completed` column:
+Visitors can browse projects at `/projects` and `/projects/[id]`. The owner signs in at `/login` to add, edit or delete them under `/dashboard`. The Server Actions in `app/lib/actions.ts` check for a signed-in session and validate input with Zod before writing to the database. The table needs a `year_completed` column:
 
 ```sql
 ALTER TABLE projects ADD COLUMN year_completed INTEGER;
+```
+
+## Authentication
+
+Sign-in uses Auth.js (`auth.config.ts`, `auth.ts`, `proxy.ts`) with one owner account stored in a `users` table. Set `AUTH_SECRET` in `.env.local` and in the Vercel project, then create the owner account or reset its password with:
+
+```bash
+npm run create-owner
 ```
 
 ## Run locally

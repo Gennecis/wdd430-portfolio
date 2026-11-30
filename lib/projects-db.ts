@@ -13,6 +13,13 @@ export interface Project {
 }
 
 const ITEMS_PER_PAGE = 4;
+const MAX_ID = 2147483647; // largest value of a Postgres INTEGER
+
+/** Reads a project id from the URL, or returns null when it cannot be one. */
+export function parseProjectId(value: string): number | null {
+  const id = Number(value);
+  return /^\d+$/.test(value) && id > 0 && id <= MAX_ID ? id : null;
+}
 
 interface ProjectRow {
   id: number;
